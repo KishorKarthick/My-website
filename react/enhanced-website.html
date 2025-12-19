@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petal & Pearls - Premium Cosmetics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #ffeef8 0%, #f0e6ff 100%); }
+        
+        /* Auth Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .modal { background: white; padding: 2rem; border-radius: 20px; width: 400px; max-width: 90vw; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal h2 { text-align: center; color: #c44569; margin-bottom: 1.5rem; font-family: 'Playfair Display', serif; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group input { width: 100%; padding: 0.8rem; border: 2px solid #f0f0f0; border-radius: 10px; font-size: 1rem; }
+        .form-group input:focus { border-color: #ff6b9d; outline: none; }
+        .auth-button { width: 100%; background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%); color: white; border: none; padding: 1rem; border-radius: 10px; font-weight: 600; cursor: pointer; margin-bottom: 1rem; }
+        .auth-toggle { text-align: center; color: #666; cursor: pointer; }
+        .auth-toggle:hover { color: #ff6b9d; }
+        
+        /* Header */
+        .header { background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%); color: white; padding: 1rem 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(255, 107, 157, 0.3); }
+        .header-content { max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: white; animation: glow 2s ease-in-out infinite alternate; cursor: pointer; }
+        @keyframes glow { from { text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); } to { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8); } }
+        .nav { display: flex; gap: 2rem; list-style: none; }
+        .nav a { color: white; text-decoration: none; font-weight: 500; transition: all 0.3s ease; cursor: pointer; }
+        .nav a:hover { transform: translateY(-2px); }
+        .header-right { display: flex; align-items: center; gap: 1rem; }
+        .user-info { color: white; font-weight: 500; }
+        .logout-btn { background: rgba(255,255,255,0.2); color: white; border: none; padding: 0.5rem 1rem; border-radius: 20px; cursor: pointer; }
+        .cart-icon { font-size: 1.5rem; cursor: pointer; position: relative; transition: transform 0.3s ease; }
+        .cart-icon:hover { transform: scale(1.1); }
+        .cart-count { position: absolute; top: -8px; right: -8px; background: #ff4757; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+        
+        /* Cart Dropdown */
+        .cart-dropdown { position: absolute; top: 100%; right: 0; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); width: 350px; max-height: 400px; overflow-y: auto; z-index: 200; }
+        .cart-item { display: flex; align-items: center; padding: 1rem; border-bottom: 1px solid #f0f0f0; }
+        .cart-item img { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; margin-right: 1rem; }
+        .cart-item-info { flex: 1; }
+        .cart-item-name { font-weight: 600; color: #333; }
+        .cart-item-price { color: #ff4757; font-weight: 600; }
+        .cart-total { padding: 1rem; text-align: center; font-weight: 700; color: #c44569; font-size: 1.2rem; }
+        .checkout-btn { width: 90%; margin: 0 5% 1rem; background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%); color: white; border: none; padding: 1rem; border-radius: 10px; font-weight: 600; cursor: pointer; }
+        
+        /* Hero */
+        .hero { text-align: center; padding: 4rem 2rem; background: linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%); margin: 2rem; border-radius: 20px; color: white; animation: fadeInUp 1s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 3.5rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; margin-bottom: 2rem; }
+        
+        /* Category Cards */
+        .categories-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; padding: 2rem; max-width: 1000px; margin: 0 auto; }
+        .category-card { background: white; border-radius: 20px; padding: 2rem; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: all 0.3s ease; cursor: pointer; animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .category-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+        .category-icon { font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .category-name { font-size: 1.5rem; font-weight: 600; color: #333; margin-bottom: 0.5rem; }
+        .category-count { color: #666; }
+        
+        /* Products Grid */
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+        .product-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: all 0.3s ease; animation: fadeIn 0.6s ease-out; position: relative; }
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+        .product-image { width: 100%; height: 250px; object-fit: cover; transition: transform 0.3s ease; }
+        .product-card:hover .product-image { transform: scale(1.1); }
+        .product-info { padding: 1.5rem; }
+        .product-name { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; color: #2c2c2c; }
+        .product-category { color: #ff6b9d; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem; }
+        .product-description { color: #666; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.4; }
+        .product-price { font-size: 1.3rem; font-weight: 700; color: #ff4757; margin-bottom: 1rem; }
+        .product-rating { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+        .stars { color: #ffd700; }
+        .add-to-cart { width: 100%; background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%); color: white; border: none; padding: 0.8rem; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .add-to-cart:hover { background: linear-gradient(135deg, #c44569 0%, #ff6b9d 100%); transform: translateY(-2px); }
+        
+        /* About Page */
+        .about-content { max-width: 1000px; margin: 0 auto; padding: 2rem; }
+        .about-hero { background: white; padding: 3rem; border-radius: 20px; text-align: center; margin-bottom: 3rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .about-hero h1 { font-family: 'Playfair Display', serif; font-size: 3rem; color: #c44569; margin-bottom: 1rem; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin: 3rem 0; }
+        .feature-card { background: white; padding: 2rem; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .feature-icon { font-size: 3rem; color: #ff6b9d; margin-bottom: 1rem; }
+        
+        /* Contact Page */
+        .contact-content { max-width: 1000px; margin: 0 auto; padding: 2rem; }
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 3rem; }
+        .contact-form, .contact-info { background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group input, .form-group textarea { width: 100%; padding: 1rem; border: 2px solid #f0f0f0; border-radius: 10px; font-size: 1rem; }
+        .form-group input:focus, .form-group textarea:focus { border-color: #ff6b9d; outline: none; }
+        .submit-btn { width: 100%; background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%); color: white; border: none; padding: 1rem; border-radius: 10px; font-weight: 600; cursor: pointer; }
+        .contact-item { display: flex; align-items: center; margin-bottom: 1.5rem; }
+        .contact-item i { color: #ff6b9d; font-size: 1.2rem; margin-right: 1rem; width: 20px; }
+        
+        /* Footer */
+        .footer { background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%); color: white; padding: 4rem 2rem 2rem; margin-top: 3rem; }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 3rem; }
+        .footer-section h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #ff6b9d; margin-bottom: 1.5rem; }
+        .footer-section p, .footer-section a { color: #ccc; text-decoration: none; line-height: 1.8; margin-bottom: 0.5rem; display: block; }
+        .footer-section a:hover { color: #ff6b9d; }
+        .social-icons { display: flex; gap: 1rem; margin-top: 1rem; }
+        .social-icons a { font-size: 1.5rem; width: 40px; height: 40px; background: rgba(255,107,157,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
+        .social-icons a:hover { background: #ff6b9d; transform: translateY(-3px); }
+        .footer-bottom { text-align: center; padding-top: 2rem; margin-top: 3rem; border-top: 1px solid #444; color: #999; }
+        
+        .section-title { text-align: center; font-family: 'Playfair Display', serif; font-size: 2.5rem; color: #c44569; margin: 2rem 0; }
+        .back-btn { background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 25px; font-weight: 600; cursor: pointer; margin: 1rem; }
+        .hidden { display: none; }
+        
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 1rem; }
+            .nav { gap: 1rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .categories-grid, .products-grid { grid-template-columns: 1fr; }
+            .contact-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const products = [
+            // Face Products
+            { id: 1, name: "Glowing Foundation", price: 39.99, category: "Face", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&h=400&fit=crop", description: "Full coverage foundation for a natural glow", rating: 4.8, ingredients: "Hyaluronic Acid, Vitamin E, SPF 30" },
+            { id: 2, name: "Coral Blush", price: 22.99, category: "Face", image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400&h=400&fit=crop", description: "Natural coral blush for a healthy glow", rating: 4.6, ingredients: "Natural Minerals, Vitamin C" },
+            { id: 3, name: "Bronzing Powder", price: 28.99, category: "Face", image: "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=400&h=400&fit=crop", description: "Sun-kissed bronzing powder for contouring", rating: 4.7, ingredients: "Mica, Iron Oxides, Coconut Oil" },
+            { id: 4, name: "Highlighting Powder", price: 32.99, category: "Face", image: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=400&fit=crop", description: "Illuminating highlighting powder", rating: 4.9, ingredients: "Pearl Powder, Jojoba Oil" },
+            { id: 5, name: "Setting Spray", price: 26.99, category: "Face", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&h=400&fit=crop&sat=1.2", description: "Long-lasting makeup setting spray", rating: 4.5, ingredients: "Aloe Vera, Green Tea Extract" },
+            { id: 6, name: "Concealer Palette", price: 34.99, category: "Face", image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400&h=400&fit=crop&sat=0.8", description: "Multi-shade concealer palette", rating: 4.8, ingredients: "Vitamin K, Caffeine, Peptides" },
+            { id: 7, name: "Primer Base", price: 29.99, category: "Face", image: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=400&fit=crop&sat=0.6", description: "Smoothing primer base for flawless makeup", rating: 4.7, ingredients: "Silicone, Niacinamide" },
+            { id: 8, name: "BB Cream", price: 35.99, category: "Face", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&h=400&fit=crop&hue=20", description: "All-in-one beauty balm with SPF", rating: 4.6, ingredients: "SPF 25, Hyaluronic Acid" },
+            
+            // Eye Products
+            { id: 9, name: "Shimmer Eyeshadow Palette", price: 45.99, category: "Eyes", image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400&h=400&fit=crop", description: "12-shade eyeshadow palette with stunning shimmer", rating: 4.9, ingredients: "Mica, Talc, Vitamin E" },
+            { id: 10, name: "Waterproof Mascara", price: 18.99, category: "Eyes", image: "https://images.unsplash.com/photo-1631214540242-3cd503c5e5c4?w=400&h=400&fit=crop", description: "Long-lasting waterproof mascara", rating: 4.7, ingredients: "Beeswax, Carnauba Wax" },
+            { id: 11, name: "Eyeliner Pen", price: 14.99, category: "Eyes", image: "https://images.unsplash.com/photo-1583241800698-9c2339d49e5d?w=400&h=400&fit=crop", description: "Precision eyeliner pen in deep black", rating: 4.5, ingredients: "Carbon Black, Glycerin" },
+            { id: 12, name: "Smoky Eye Kit", price: 38.99, category: "Eyes", image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400&h=400&fit=crop&sat=1.5", description: "Complete smoky eye makeup kit", rating: 4.8, ingredients: "Mineral Pigments, Jojoba Oil" },
+            { id: 13, name: "Eyebrow Pencil", price: 15.99, category: "Eyes", image: "https://images.unsplash.com/photo-1583241800698-9c2339d49e5d?w=400&h=400&fit=crop&hue=30", description: "Precision eyebrow pencil with spoolie", rating: 4.6, ingredients: "Natural Waxes, Vitamin E" },
+            { id: 14, name: "Glitter Eyeshadow", price: 19.99, category: "Eyes", image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400&h=400&fit=crop&hue=280", description: "Sparkling glitter eyeshadow", rating: 4.4, ingredients: "Cosmetic Glitter, Aloe Extract" },
+            { id: 15, name: "Lash Curler", price: 13.99, category: "Eyes", image: "https://images.unsplash.com/photo-1631214540242-3cd503c5e5c4?w=400&h=400&fit=crop&hue=200", description: "Professional eyelash curler tool", rating: 4.7, ingredients: "Stainless Steel, Silicone Pads" },
+            { id: 16, name: "Eye Primer", price: 24.99, category: "Eyes", image: "https://images.unsplash.com/photo-1583241800698-9c2339d49e5d?w=400&h=400&fit=crop&hue=60", description: "Long-wearing eyeshadow primer", rating: 4.8, ingredients: "Dimethicone, Vitamin C" },
+            
+            // Lip Products
+            { id: 17, name: "Rose Gold Lipstick", price: 24.99, category: "Lips", image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=400&fit=crop", description: "Luxurious rose gold lipstick with long-lasting formula", rating: 4.8, ingredients: "Shea Butter, Vitamin E, Jojoba Oil" },
+            { id: 18, name: "Nude Lip Gloss", price: 16.99, category: "Lips", image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=400&h=400&fit=crop", description: "Glossy nude lip color with vitamin E", rating: 4.5, ingredients: "Vitamin E, Coconut Oil, Vanilla Extract" },
+            { id: 19, name: "Berry Lipstick", price: 21.99, category: "Lips", image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=400&fit=crop&sat=2&hue=320", description: "Rich berry lipstick with matte finish", rating: 4.7, ingredients: "Natural Waxes, Antioxidants" },
+            { id: 20, name: "Pink Lip Balm", price: 12.99, category: "Lips", image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=400&h=400&fit=crop&hue=340", description: "Moisturizing pink-tinted lip balm", rating: 4.6, ingredients: "Beeswax, Shea Butter, SPF 15" },
+            { id: 21, name: "Red Velvet Lipstick", price: 27.99, category: "Lips", image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=400&fit=crop&hue=0", description: "Classic red velvet matte lipstick", rating: 4.9, ingredients: "Carmine, Vitamin A, Argan Oil" },
+            { id: 22, name: "Lip Liner Set", price: 23.99, category: "Lips", image: "https://images.unsplash.com/photo-1583241800698-9c2339d49e5d?w=400&h=400&fit=crop&hue=350", description: "5-piece lip liner set in various shades", rating: 4.5, ingredients: "Natural Pigments, Vitamin E" },
+            { id: 23, name: "Liquid Lipstick", price: 19.99, category: "Lips", image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=400&fit=crop&hue=40", description: "Long-wearing liquid lipstick", rating: 4.7, ingredients: "Hyaluronic Acid, Peptides" },
+            { id: 24, name: "Lip Scrub", price: 14.99, category: "Lips", image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=400&h=400&fit=crop&hue=20", description: "Exfoliating sugar lip scrub", rating: 4.4, ingredients: "Sugar, Honey, Coconut Oil" }
+        ];
+
+        const categories = [
+            { name: "Face", icon: "fas fa-smile", count: products.filter(p => p.category === "Face").length },
+            { name: "Eyes", icon: "fas fa-eye", count: products.filter(p => p.category === "Eyes").length },
+            { name: "Lips", icon: "fas fa-kiss", count: products.filter(p => p.category === "Lips").length }
+        ];
+
+        function App() {
+            const [currentPage, setCurrentPage] = React.useState('home');
+            const [selectedCategory, setSelectedCategory] = React.useState(null);
+            const [cart, setCart] = React.useState([]);
+            const [showCart, setShowCart] = React.useState(false);
+            const [user, setUser] = React.useState(null);
+            const [showAuth, setShowAuth] = React.useState(true);
+            const [authMode, setAuthMode] = React.useState('login');
+            const [authData, setAuthData] = React.useState({ name: '', email: '', password: '' });
+            const [contactForm, setContactForm] = React.useState({ name: '', email: '', message: '' });
+
+            const addToCart = (product) => {
+                const existingItem = cart.find(item => item.id === product.id);
+                if (existingItem) {
+                    setCart(cart.map(item => 
+                        item.id === product.id 
+                            ? { ...item, quantity: item.quantity + 1 }
+                            : item
+                    ));
+                } else {
+                    setCart([...cart, { ...product, quantity: 1 }]);
+                }
+            };
+
+            const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+            const cartTotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+
+            const handleAuth = (e) => {
+                e.preventDefault();
+                if (authMode === 'signup' && (!authData.name || !authData.email || !authData.password)) {
+                    alert('Please fill all fields');
+                    return;
+                }
+                if (authMode === 'login' && (!authData.email || !authData.password)) {
+                    alert('Please fill all fields');
+                    return;
+                }
+                setUser({ name: authData.name || 'User', email: authData.email });
+                setShowAuth(false);
+                setAuthData({ name: '', email: '', password: '' });
+            };
+
+            const handleContactSubmit = (e) => {
+                e.preventDefault();
+                alert('Thank you for your message! We\'ll get back to you soon.');
+                setContactForm({ name: '', email: '', message: '' });
+            };
+
+            const renderStars = (rating) => {
+                const stars = [];
+                const fullStars = Math.floor(rating);
+                const hasHalfStar = rating % 1 !== 0;
+                
+                for (let i = 0; i < fullStars; i++) {
+                    stars.push(<i key={i} className="fas fa-star"></i>);
+                }
+                if (hasHalfStar) {
+                    stars.push(<i key="half" className="fas fa-star-half-alt"></i>);
+                }
+                return stars;
+            };
+
+            if (showAuth) {
+                return (
+                    <div className="modal-overlay">
+                        <div className="modal">
+                            <h2>{authMode === 'login' ? 'Welcome Back' : 'Join Petal & Pearls'}</h2>
+                            <form onSubmit={handleAuth}>
+                                {authMode === 'signup' && (
+                                    <div className="form-group">
+                                        <input
+                                            type="text"
+                                            placeholder="Full Name"
+                                            value={authData.name}
+                                            onChange={(e) => setAuthData({...authData, name: e.target.value})}
+                                        />
+                                    </div>
+                                )}
+                                <div className="form-group">
+                                    <input
+                                        type="email"
+                                        placeholder="Email"
+                                        value={authData.email}
+                                        onChange={(e) => setAuthData({...authData, email: e.target.value})}
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <input
+                                        type="password"
+                                        placeholder="Password"
+                                        value={authData.password}
+                                        onChange={(e) => setAuthData({...authData, password: e.target.value})}
+                                    />
+                                </div>
+                                <button type="submit" className="auth-button">
+                                    {authMode === 'login' ? 'Sign In' : 'Create Account'}
+                                </button>
+                            </form>
+                            <p className="auth-toggle" onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}>
+                                {authMode === 'login' ? 'Need an account? Sign up' : 'Already have an account? Sign in'}
+                            </p>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div>
+                    <header className="header">
+                        <div className="header-content">
+                            <div className="logo" onClick={() => { setCurrentPage('home'); setSelectedCategory(null); }}>
+                                Petal & Pearls
+                            </div>
+                            <nav className="nav">
+                                <a onClick={() => { setCurrentPage('home'); setSelectedCategory(null); }}>Home</a>
+                                <a onClick={() => { setCurrentPage('products'); setSelectedCategory(null); }}>Products</a>
+                                <a onClick={() => setCurrentPage('about')}>About</a>
+                                <a onClick={() => setCurrentPage('contact')}>Contact</a>
+                            </nav>
+                            <div className="header-right">
+                                <span className="user-info">Hello, {user?.name}</span>
+                                <button className="logout-btn" onClick={() => { setUser(null); setShowAuth(true); }}>
+                                    Logout
+                                </button>
+                                <div className="cart-icon" onClick={() => setShowCart(!showCart)}>
+                                    <i className="fas fa-shopping-cart"></i>
+                                    {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+                                    {showCart && (
+                                        <div className="cart-dropdown">
+                                            {cart.length === 0 ? (
+                                                <div style={{padding: '2rem', textAlign: 'center', color: '#666'}}>
+                                                    Your cart is empty
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    {cart.map(item => (
+                                                        <div key={item.id} className="cart-item">
+                                                            <img src={item.image} alt={item.name} />
+                                                            <div className="cart-item-info">
+                                                                <div className="cart-item-name">{item.name}</div>
+                                                                <div className="cart-item-price">
+                                                                    ${item.price} x {item.quantity}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                    <div className="cart-total">
+                                                        Total: ${cartTotal.toFixed(2)}
+                                                    </div>
+                                                    <button className="checkout-btn">
+                                                        Proceed to Checkout
+                                                    </button>
+                                                </>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {currentPage === 'home' && !selectedCategory && (
+                        <div>
+                            <section className="hero">
+                                <h1>Welcome to Petal & Pearls</h1>
+                                <p>Discover luxury cosmetics that enhance your natural beauty</p>
+                            </section>
+
+                            <h2 className="section-title">Shop by Category</h2>
+                            <div className="categories-grid">
+                                {categories.map(category => (
+                                    <div key={category.name} className="category-card" 
+                                         onClick={() => setSelectedCategory(category.name)}>
+                                        <div className="category-icon">
+                                            <i className={category.icon}></i>
+                                        </div>
+                                        <div className="category-name">{category.name}</div>
+                                        <div className="category-count">{category.count} Products</div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {(currentPage === 'products' || selectedCategory) && (
+                        <div>
+                            {selectedCategory && (
+                                <button className="back-btn" onClick={() => setSelectedCategory(null)}>
+                                    <i className="fas fa-arrow-left"></i> Back to Categories
+                                </button>
+                            )}
+                            <h2 className="section-title">
+                                {selectedCategory ? `${selectedCategory} Products` : 'All Products'}
+                            </h2>
+                            <div className="products-grid">
+                                {products
+                                    .filter(product => !selectedCategory || product.category === selectedCategory)
+                                    .map(product => (
+                                    <div key={product.id} className="product-card">
+                                        <img src={product.image} alt={product.name} className="product-image" />
+                                        <div className="product-info">
+                                            <div className="product-category">{product.category}</div>
+                                            <h3 className="product-name">{product.name}</h3>
+                                            <p className="product-description">{product.description}</p>
+                                            <div className="product-rating">
+                                                <div className="stars">{renderStars(product.rating)}</div>
+                                                <span>({product.rating})</span>
+                                            </div>
+                                            <div className="product-price">${product.price}</div>
+                                            <button className="add-to-cart" onClick={() => addToCart(product)}>
+                                                <i className="fas fa-cart-plus"></i> Add to Cart
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {currentPage === 'about' && (
+                        <div className="about-content">
+                            <div className="about-hero">
+                                <h1>About Petal & Pearls</h1>
+                                <p style={{fontSize: '1.2rem', lineHeight: '1.8', color: '#666', marginBottom: '2rem'}}>
+                                    Founded in 2020, Petal & Pearls has become a trusted name in luxury cosmetics. 
+                                    We believe that beauty comes from within, and our products are designed to enhance 
+                                    your natural radiance with premium ingredients and innovative formulations.
+                                </p>
+                            </div>
+
+                            <div className="features-grid">
+                                <div className="feature-card">
+                                    <div className="feature-icon"><i className="fas fa-heart"></i></div>
+                                    <h3 style={{color: '#c44569', marginBottom: '1rem'}}>Cruelty-Free</h3>
+                                    <p style={{color: '#666'}}>All our products are never tested on animals. We believe in ethical beauty that doesn't compromise on quality.</p>
+                                </div>
+                                <div className="feature-card">
+                                    <div className="feature-icon"><i className="fas fa-leaf"></i></div>
+                                    <h3 style={{color: '#c44569', marginBottom: '1rem'}}>Natural Ingredients</h3>
+                                    <p style={{color: '#666'}}>Made with premium natural ingredients sourced globally, including organic oils, botanical extracts, and mineral pigments.</p>
+                                </div>
+                                <div className="feature-card">
+                                    <div className="feature-icon"><i className="fas fa-star"></i></div>
+                                    <h3 style={{color: '#c44569', marginBottom: '1rem'}}>Premium Quality</h3>
+                                    <p style={{color: '#666'}}>Luxury cosmetics at affordable prices. Each product undergoes rigorous testing for safety and performance.</p>
+                                </div>
+                            </div>
+
+                            <div style={{background: 'white', padding: '3rem', borderRadius: '20px', boxShadow: '0 10px 30px rgba(0,0,0,0.1)', marginTop: '3rem'}}>
+                                <h2 style={{color: '#c44569', marginBottom: '2rem', textAlign: 'center'}}>Our Product Details</h2>
+                                <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem'}}>
+                                    <div>
+                                        <h3 style={{color: '#ff6b9d', marginBottom: '1rem'}}>Face Products</h3>
+                                        <p style={{color: '#666', lineHeight: '1.6'}}>
+                                            Our face collection includes foundations with SPF protection, blushes with natural minerals, 
+                                            bronzing powders with coconut oil, and highlighting powders with pearl extracts. 
+                                            All formulated for long-lasting wear and skin-loving benefits.
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <h3 style={{color: '#ff6b9d', marginBottom: '1rem'}}>Eye Products</h3>
+                                        <p style={{color: '#666', lineHeight: '1.6'}}>
+                                            From waterproof mascaras with beeswax to shimmer eyeshadow palettes with vitamin E, 
+                                            our eye collection offers professional-quality tools and cosmetics for every look, 
+                                            including precision eyeliners and eyebrow pencils.
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <h3 style={{color: '#ff6b9d', marginBottom: '1rem'}}>Lip Products</h3>
+                                        <p style={{color: '#666', lineHeight: '1.6'}}>
+                                            Our lip collection features moisturizing lipsticks with shea butter and vitamin E, 
+                                            glosses with coconut oil, and balms with SPF protection. Available in classic reds, 
+                                            nude tones, and vibrant berry shades.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {currentPage === 'contact' && (
+                        <div className="contact-content">
+                            <h1 className="section-title">Contact Us</h1>
+                            <div className="contact-grid">
+                                <div className="contact-form">
+                                    <h2 style={{color: '#c44569', marginBottom: '1.5rem'}}>Get in Touch</h2>
+                                    <form onSubmit={handleContactSubmit}>
+                                        <div className="form-group">
+                                            <input
+                                                type="text"
+                                                placeholder="Your Name"
+                                                value={contactForm.name}
+                                                onChange={(e) => setContactForm({...contactForm, name: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <input
+                                                type="email"
+                                                placeholder="Your Email"
+                                                value={contactForm.email}
+                                                onChange={(e) => setContactForm({...contactForm, email: e.target.value})}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <textarea
+                                                placeholder="Your Message"
+                                                value={contactForm.message}
+                                                onChange={(e) => setContactForm({...contactForm, message: e.target.value})}
+                                                required
+                                                rows="5"
+                                            />
+                                        </div>
+                                        <button type="submit" className="submit-btn">Send Message</button>
+                                    </form>
+                                </div>
+                                
+                                <div className="contact-info">
+                                    <h2 style={{color: '#c44569', marginBottom: '1.5rem'}}>Contact Information</h2>
+                                    
+                                    <div className="contact-item">
+                                        <i className="fas fa-map-marker-alt"></i>
+                                        <div>
+                                            <strong>Address:</strong><br />
+                                            123 Beauty Street<br />
+                                            Cosmetic City, CC 12345<br />
+                                            United States
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="contact-item">
+                                        <i className="fas fa-phone"></i>
+                                        <div>
+                                            <strong>Phone:</strong><br />
+                                            +1 (555) 123-4567<br />
+                                            Toll-free: 1-800-PETAL-01
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="contact-item">
+                                        <i className="fas fa-envelope"></i>
+                                        <div>
+                                            <strong>Email:</strong><br />
+                                            info@petalandpearls.com<br />
+                                            support@petalandpearls.com
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="contact-item">
+                                        <i className="fas fa-clock"></i>
+                                        <div>
+                                            <strong>Business Hours:</strong><br />
+                                            Monday - Friday: 9AM - 6PM<br />
+                                            Saturday - Sunday: 10AM - 4PM<br />
+                                            EST (Eastern Standard Time)
+                                        </div>
+                                    </div>
+
+                                    <div className="contact-item">
+                                        <i className="fas fa-headset"></i>
+                                        <div>
+                                            <strong>Customer Service:</strong><br />
+                                            24/7 Live Chat Support<br />
+                                            Response within 2 hours
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <footer className="footer">
+                        <div className="footer-content">
+                            <div className="footer-section">
+                                <h3>Petal & Pearls</h3>
+                                <p>Your premier destination for luxury cosmetics and beauty products. Discover your perfect look with our curated collection of premium makeup and skincare.</p>
+                                <p>Founded in 2020, we've served over 100,000 satisfied customers worldwide with our commitment to quality, ethics, and beauty innovation.</p>
+                                <div className="social-icons">
+                                    <a href="#"><i className="fab fa-facebook"></i></a>
+                                    <a href="#"><i className="fab fa-instagram"></i></a>
+                                    <a href="#"><i className="fab fa-twitter"></i></a>
+                                    <a href="#"><i className="fab fa-youtube"></i></a>
+                                    <a href="#"><i className="fab fa-tiktok"></i></a>
+                                </div>
+                            </div>
+                            
+                            <div className="footer-section">
+                                <h3>Quick Links</h3>
+                                <a href="#" onClick={() => { setCurrentPage('home'); setSelectedCategory(null); }}>Home</a>
+                                <a href="#" onClick={() => { setCurrentPage('products'); setSelectedCategory(null); }}>All Products</a>
+                                <a href="#" onClick={() => setCurrentPage('about')}>About Us</a>
+                                <a href="#" onClick={() => setCurrentPage('contact')}>Contact</a>
+                                <a href="#">New Arrivals</a>
+                                <a href="#">Best Sellers</a>
+                                <a href="#">Sale Items</a>
+                            </div>
+                            
+                            <div className="footer-section">
+                                <h3>Customer Care</h3>
+                                <a href="#">Shipping Information</a>
+                                <a href="#">Returns & Exchanges</a>
+                                <a href="#">Size Guide</a>
+                                <a href="#">FAQ</a>
+                                <a href="#">Track Your Order</a>
+                                <a href="#">Gift Cards</a>
+                                <a href="#">Loyalty Program</a>
+                            </div>
+                            
+                            <div className="footer-section">
+                                <h3>Categories</h3>
+                                <a href="#" onClick={() => setSelectedCategory('Face')}>Face Makeup</a>
+                                <a href="#" onClick={() => setSelectedCategory('Eyes')}>Eye Makeup</a>
+                                <a href="#" onClick={() => setSelectedCategory('Lips')}>Lip Products</a>
+                                <a href="#">Skincare</a>
+                                <a href="#">Tools & Brushes</a>
+                                <a href="#">Gift Sets</a>
+                                <a href="#">Limited Edition</a>
+                            </div>
+                            
+                            <div className="footer-section">
+                                <h3>Contact Info</h3>
+                                <p><i className="fas fa-phone"></i> +1 (555) 123-4567</p>
+                                <p><i className="fas fa-envelope"></i> info@petalandpearls.com</p>
+                                <p><i className="fas fa-map-marker-alt"></i> 123 Beauty Street, Cosmetic City, CC 12345</p>
+                                <p><i className="fas fa-clock"></i> Mon-Fri: 9AM-6PM EST</p>
+                                <p><i className="fas fa-headset"></i> 24/7 Live Chat Support</p>
+                            </div>
+                        </div>
+                        
+                        <div className="footer-bottom">
+                            <p>&copy; 2024 Petal & Pearls. All rights reserved. | Privacy Policy | Terms of Service | Accessibility</p>
+                            <p>Certified Cruelty-Free | Eco-Friendly Packaging | Secure Payment Processing</p>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

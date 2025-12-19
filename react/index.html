@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petal & Pearls - Premium Cosmetics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #ffeef8 0%, #f0e6ff 100%); }
+        .header { background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%); color: white; padding: 1rem 0; position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: white; animation: glow 2s ease-in-out infinite alternate; }
+        @keyframes glow { from { text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); } to { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8); } }
+        .nav { display: flex; gap: 2rem; list-style: none; }
+        .nav a { color: white; text-decoration: none; font-weight: 500; transition: all 0.3s ease; }
+        .nav a:hover { transform: translateY(-2px); }
+        .cart-icon { font-size: 1.5rem; cursor: pointer; position: relative; }
+        .cart-count { position: absolute; top: -8px; right: -8px; background: #ff4757; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+        .hero { text-align: center; padding: 4rem 2rem; background: linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%); margin: 2rem; border-radius: 20px; color: white; animation: fadeInUp 1s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 3.5rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; margin-bottom: 2rem; }
+        .cta-button { background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%); color: white; padding: 1rem 2rem; border: none; border-radius: 50px; font-size: 1.1rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+        .product-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); transition: all 0.3s ease; animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); }
+        .product-image { width: 100%; height: 250px; object-fit: cover; transition: transform 0.3s ease; }
+        .product-card:hover .product-image { transform: scale(1.1); }
+        .product-info { padding: 1.5rem; }
+        .product-name { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; color: #2c2c2c; }
+        .product-category { color: #ff6b9d; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem; }
+        .product-description { color: #666; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.4; }
+        .product-price { font-size: 1.3rem; font-weight: 700; color: #ff4757; margin-bottom: 1rem; }
+        .add-to-cart { width: 100%; background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%); color: white; border: none; padding: 0.8rem; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .add-to-cart:hover { background: linear-gradient(135deg, #c44569 0%, #ff6b9d 100%); transform: translateY(-2px); }
+        .footer { background: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%); color: white; padding: 3rem 2rem 1rem; margin-top: 2rem; text-align: center; }
+        .section-title { text-align: center; font-family: 'Playfair Display', serif; font-size: 2.5rem; color: #c44569; margin: 2rem 0; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const products = [
+            { id: 1, name: "Rose Gold Lipstick", price: 24.99, category: "Lips", image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=400&fit=crop", description: "Luxurious rose gold lipstick with long-lasting formula" },
+            { id: 2, name: "Glowing Foundation", price: 39.99, category: "Face", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&h=400&fit=crop", description: "Full coverage foundation for a natural glow" },
+            { id: 3, name: "Shimmer Eyeshadow Palette", price: 45.99, category: "Eyes", image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400&h=400&fit=crop", description: "12-shade eyeshadow palette with stunning shimmer" },
+            { id: 4, name: "Coral Blush", price: 22.99, category: "Face", image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400&h=400&fit=crop", description: "Natural coral blush for a healthy glow" },
+            { id: 5, name: "Waterproof Mascara", price: 18.99, category: "Eyes", image: "https://images.unsplash.com/photo-1631214540242-3cd503c5e5c4?w=400&h=400&fit=crop", description: "Long-lasting waterproof mascara" },
+            { id: 6, name: "Nude Lip Gloss", price: 16.99, category: "Lips", image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=400&h=400&fit=crop", description: "Glossy nude lip color with vitamin E" },
+            { id: 7, name: "Bronzing Powder", price: 28.99, category: "Face", image: "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=400&h=400&fit=crop", description: "Sun-kissed bronzing powder for contouring" },
+            { id: 8, name: "Eyeliner Pen", price: 14.99, category: "Eyes", image: "https://images.unsplash.com/photo-1583241800698-9c2339d49e5d?w=400&h=400&fit=crop", description: "Precision eyeliner pen in deep black" },
+            { id: 9, name: "Berry Lipstick", price: 21.99, category: "Lips", image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=400&fit=crop&sat=2&hue=320", description: "Rich berry lipstick with matte finish" },
+            { id: 10, name: "Highlighting Powder", price: 32.99, category: "Face", image: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=400&fit=crop", description: "Illuminating highlighting powder" },
+            { id: 11, name: "Smoky Eye Kit", price: 38.99, category: "Eyes", image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400&h=400&fit=crop&sat=1.5", description: "Complete smoky eye makeup kit" },
+            { id: 12, name: "Pink Lip Balm", price: 12.99, category: "Lips", image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=400&h=400&fit=crop&hue=340", description: "Moisturizing pink-tinted lip balm" },
+            { id: 13, name: "Setting Spray", price: 26.99, category: "Face", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&h=400&fit=crop&sat=1.2", description: "Long-lasting makeup setting spray" },
+            { id: 14, name: "Eyebrow Pencil", price: 15.99, category: "Eyes", image: "https://images.unsplash.com/photo-1583241800698-9c2339d49e5d?w=400&h=400&fit=crop&hue=30", description: "Precision eyebrow pencil with spoolie" },
+            { id: 15, name: "Red Velvet Lipstick", price: 27.99, category: "Lips", image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=400&fit=crop&hue=0", description: "Classic red velvet matte lipstick" },
+            { id: 16, name: "Concealer Palette", price: 34.99, category: "Face", image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400&h=400&fit=crop&sat=0.8", description: "Multi-shade concealer palette" },
+            { id: 17, name: "Glitter Eyeshadow", price: 19.99, category: "Eyes", image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400&h=400&fit=crop&hue=280", description: "Sparkling glitter eyeshadow" },
+            { id: 18, name: "Lip Liner Set", price: 23.99, category: "Lips", image: "https://images.unsplash.com/photo-1583241800698-9c2339d49e5d?w=400&h=400&fit=crop&hue=350", description: "5-piece lip liner set in various shades" },
+            { id: 19, name: "Primer Base", price: 29.99, category: "Face", image: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=400&fit=crop&sat=0.6", description: "Smoothing primer base for flawless makeup" },
+            { id: 20, name: "Lash Curler", price: 13.99, category: "Eyes", image: "https://images.unsplash.com/photo-1631214540242-3cd503c5e5c4?w=400&h=400&fit=crop&hue=200", description: "Professional eyelash curler tool" }
+        ];
+
+        function App() {
+            const [cart, setCart] = React.useState([]);
+
+            const addToCart = (product) => {
+                const existingItem = cart.find(item => item.id === product.id);
+                if (existingItem) {
+                    setCart(cart.map(item => 
+                        item.id === product.id 
+                            ? { ...item, quantity: item.quantity + 1 }
+                            : item
+                    ));
+                } else {
+                    setCart([...cart, { ...product, quantity: 1 }]);
+                }
+            };
+
+            const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+
+            return (
+                <div>
+                    <header className="header">
+                        <div className="header-content">
+                            <div className="logo">Petal & Pearls</div>
+                            <nav className="nav">
+                                <a href="#home">Home</a>
+                                <a href="#products">Products</a>
+                                <a href="#about">About</a>
+                                <a href="#contact">Contact</a>
+                            </nav>
+                            <div className="cart-icon">
+                                <i className="fas fa-shopping-cart"></i>
+                                {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+                            </div>
+                        </div>
+                    </header>
+
+                    <section className="hero">
+                        <h1>Welcome to Petal & Pearls</h1>
+                        <p>Discover luxury cosmetics that enhance your natural beauty</p>
+                        <a href="#products" className="cta-button">Shop Now</a>
+                    </section>
+
+                    <h2 className="section-title">Our Premium Collection</h2>
+                    <div className="products-grid">
+                        {products.map(product => (
+                            <div key={product.id} className="product-card">
+                                <img src={product.image} alt={product.name} className="product-image" />
+                                <div className="product-info">
+                                    <div className="product-category">{product.category}</div>
+                                    <h3 className="product-name">{product.name}</h3>
+                                    <p className="product-description">{product.description}</p>
+                                    <div className="product-price">${product.price}</div>
+                                    <button className="add-to-cart" onClick={() => addToCart(product)}>
+                                        <i className="fas fa-cart-plus"></i> Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <footer className="footer">
+                        <h3>Petal & Pearls</h3>
+                        <p>Your premier destination for luxury cosmetics and beauty products.</p>
+                        <p>&copy; 2024 Petal & Pearls. All rights reserved.</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
